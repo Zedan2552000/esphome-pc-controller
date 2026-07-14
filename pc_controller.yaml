@@ -1,0 +1,67 @@
+substitutions:
+  name: "pc-controller"
+  friendly_name: "Gaming PC Controller"
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+
+esp8266:
+  board: d1_mini
+
+# Enable logging
+logger:
+
+# Enable Home Assistant API
+api:
+  password: ""
+
+ota:
+  password: ""
+
+wifi:
+  ssid: "YOUR_SSID"
+  password: "YOUR_PASSWORD"
+
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "PC Controller Fallback"
+    password: "fallback_password"
+
+captive_portal:
+
+switch:
+  - platform: gpio
+    pin: D1
+    id: pc_power_switch
+    name: "PC Power Button"
+    icon: "mdi:power"
+    # Simulate a button press (500ms)
+    on_turn_on:
+      - delay: 500ms
+      - switch.turn_off: pc_power_switch
+    restore_mode: ALWAYS_OFF
+
+  - platform: gpio
+    pin: D2
+    id: pc_reset_switch
+    name: "PC Reset Button"
+    icon: "mdi:restart"
+    # Simulate a button press (500ms)
+    on_turn_on:
+      - delay: 500ms
+      - switch.turn_off: pc_reset_switch
+    restore_mode: ALWAYS_OFF
+
+binary_sensor:
+  - platform: gpio
+    pin: 
+      number: D5
+      mode:
+        input: true
+        pullup: true
+    name: "PC Power State"
+    device_class: power
+    filters:
+      - delayed_on: 100ms
+      - delayed_off: 100ms
